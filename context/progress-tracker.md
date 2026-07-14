@@ -1,0 +1,73 @@
+# Progress Tracker
+
+Update this file after every completed feature. Any AI agent reading this should immediately know what is done, what is in progress, and what is next.
+
+---
+
+## Current Status
+
+**Phase:**
+**Last completed:**
+**Next:**
+
+---
+
+## Progress
+
+### Phase 1 — Foundation
+
+- [ ] 1.1 Project Setup
+- [ ] 1.2 Auth — Sign Up / Log In
+- [ ] 1.3 Business Creation (Onboarding)
+- [ ] 1.4 Database Schema & RLS Foundation
+- [ ] 1.5 Services CRUD
+
+### Phase 2 — Core Booking Flow
+
+- [ ] 2.1 Availability Schema & Settings UI
+- [ ] 2.2 Slot Calculation Logic
+- [ ] 2.3 Timezone Handling
+- [ ] 2.4 Public Booking Page
+- [ ] 2.5 Booking Creation With Concurrency Protection
+- [ ] 2.6 Booking Confirmation Email
+
+### Phase 3 — Dashboard
+
+- [ ] 3.1 Dashboard Home
+- [ ] 3.2 Calendar / Bookings View
+- [ ] 3.3 Cancel & Reschedule (Owner/Staff Side)
+- [ ] 3.4 Business Settings Page
+
+### Phase 4 — Multi-Staff
+
+- [ ] 4.1 Staff Invitation Flow
+- [ ] 4.2 Per-Staff Availability & Calendars
+- [ ] 4.3 Staff Removal Handling
+- [ ] 4.4 Role-Based Permission Checks
+
+### Phase 5 — Billing
+
+- [ ] 5.1 Stripe Products & Checkout
+- [ ] 5.2 Webhook Handler
+- [ ] 5.3 Plan Gating
+- [ ] 5.4 Billing Page
+
+### Phase 6 — Polish
+
+- [ ] 6.1 Scheduled Reminder Emails
+- [ ] 6.2 Notification Log
+- [ ] 6.3 Realtime Dashboard Updates
+- [ ] 6.4 Mobile Responsiveness Pass
+- [ ] 6.5 Deployment & CI/CD
+
+---
+
+## Decisions Made During Build
+
+_Add decisions here as they are made during implementation._
+
+---
+
+## Notes
+
+_Add notes here as the build progresses — workarounds, patterns, anything that differs from the context files._
