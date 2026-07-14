@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 1 — Foundation
-**Last completed:** 1.1 Project Setup
-**Next:** 1.2 Auth — Sign Up / Log In
+**Last completed:** 1.2 Auth — Sign Up / Log In
+**Next:** 1.3 Business Creation (Onboarding)
 
 ---
 
@@ -17,7 +17,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 1 — Foundation
 
 - [x] 1.1 Project Setup
-- [ ] 1.2 Auth — Sign Up / Log In
+- [x] 1.2 Auth — Sign Up / Log In
 - [ ] 1.3 Business Creation (Onboarding)
 - [ ] 1.4 Database Schema & RLS Foundation
 - [ ] 1.5 Services CRUD
@@ -74,4 +74,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Notes
 
-_Add notes here as the build progresses — workarounds, patterns, anything that differs from the context files._
+- Auth forms built with native HTML elements + project design tokens (no shadcn/ui yet — not installed). Google SVG icon inlined to avoid a dependency install.
+- `signIn` and `signUp` Server Actions use `redirect()` outside the try/catch (Next.js requires redirect to throw, so it must be after error handling returns).
+- Middleware pattern follows `@supabase/ssr` v0.12 with `getAll`/`setAll` — cookie refresh happens during the same request via the locked `supabaseResponse` pattern.
+- OAuth callback at `/auth/callback` exchanges the code for a session — no `supabaseAdmin` involved (Google OAuth uses anon key).
