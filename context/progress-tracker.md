@@ -64,7 +64,11 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Decisions Made During Build
 
-_Add decisions here as they are made during implementation._
+- global.css uses `@theme` block for design tokens (Tailwind v4). Tokens are defined once in globals.css, not in tailwind.config.ts.
+- `context/ui-token.md` was renamed to `context/ui-tokens.md` to match the reference in AGENTS.md.
+- `.env` file (with SECRET keys) is NOT committed; `.env.local` is also gitignored by the `.env*` pattern.
+- Middleware (auth guard) deferred to ticket 1.2 — out of scope for 1.1.
+- `src/lib/utils.ts` uses a simple `cn` helper without importing from tailwindcss (Tailwind v4 doesn't export ClassValue).
 
 ---
 
