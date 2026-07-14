@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:**
-**Last completed:**
-**Next:**
+**Phase:** Phase 1 — Foundation
+**Last completed:** 1.1 Project Setup
+**Next:** 1.2 Auth — Sign Up / Log In
 
 ---
 
@@ -16,7 +16,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 1 — Foundation
 
-- [ ] 1.1 Project Setup
+- [x] 1.1 Project Setup
 - [ ] 1.2 Auth — Sign Up / Log In
 - [ ] 1.3 Business Creation (Onboarding)
 - [ ] 1.4 Database Schema & RLS Foundation
