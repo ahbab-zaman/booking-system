@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 1 — Foundation
-**Last completed:** 1.2 Auth — Sign Up / Log In
-**Next:** 1.3 Business Creation (Onboarding)
+**Last completed:** 1.4 Database Schema & RLS Foundation
+**Next:** 1.5 Services CRUD
 
 ---
 
@@ -18,8 +18,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 1.1 Project Setup
 - [x] 1.2 Auth — Sign Up / Log In
-- [ ] 1.3 Business Creation (Onboarding)
-- [ ] 1.4 Database Schema & RLS Foundation
+- [x] 1.3 Business Creation (Onboarding)
+- [x] 1.4 Database Schema & RLS Foundation
 - [ ] 1.5 Services CRUD
 
 ### Phase 2 — Core Booking Flow
