@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 1 — Foundation
-**Last completed:** 1.4 Database Schema & RLS Foundation
-**Next:** 1.5 Services CRUD
+**Last completed:** 2.1 Availability Schema & Settings UI
+**Next:** 2.2 Slot Calculation Logic
 
 ---
 
@@ -20,11 +20,11 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 1.2 Auth — Sign Up / Log In
 - [x] 1.3 Business Creation (Onboarding)
 - [x] 1.4 Database Schema & RLS Foundation
-- [ ] 1.5 Services CRUD
+- [x] 1.5 Services CRUD
 
 ### Phase 2 — Core Booking Flow
 
-- [ ] 2.1 Availability Schema & Settings UI
+- [x] 2.1 Availability Schema & Settings UI
 - [ ] 2.2 Slot Calculation Logic
 - [ ] 2.3 Timezone Handling
 - [ ] 2.4 Public Booking Page

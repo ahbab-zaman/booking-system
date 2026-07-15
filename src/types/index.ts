@@ -40,3 +40,19 @@ export type ServiceStaff = {
   service_id: string;
   staff_id: string;
 };
+
+export type Availability = {
+  id: string;
+  staff_id: string;
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+};
+
+export type TimeOff = {
+  id: string;
+  staff_id: string;
+  date_start: string;
+  date_end: string;
+  reason: string | null;
+};
