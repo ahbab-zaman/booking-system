@@ -69,6 +69,8 @@ export default function OnboardingPage() {
       const result = await checkSlug(cleaned);
       if (result.success) {
         setSlugStatus(result.available ? "available" : "taken");
+      } else {
+        setSlugStatus("idle");
       }
     }, 400);
   }, []);

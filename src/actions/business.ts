@@ -50,7 +50,12 @@ export async function createBusiness(formData: FormData) {
       return { success: false, error: "You must be signed in to create a business" };
     }
 
-    const { data: slugAvailable } = await supabase.rpc("is_slug_available", { slug });
+    const { data: slugAvailable, error: slugError } = await supabase.rpc("is_slug_available", { slug });
+    if (slugError) {
+      console.error("[actions/business] slug check:", slugError);
+      return { success: false, error: "Failed to validate slug. Please try again." };
+    }
+
     if (!slugAvailable) {
       return { success: false, error: "This URL slug is already taken. Please choose another." };
     }
@@ -109,6 +114,16 @@ export async function createBusiness(formData: FormData) {
 
     if (staffError) {
       console.error("[actions/business] createStaff insert:", staffError);
+
+      const { error: cleanupError } = await supabase
+        .from("businesses")
+        .delete()
+        .eq("id", business.id);
+
+      if (cleanupError) {
+        console.error("[actions/business] cleanup orphaned business:", cleanupError);
+      }
+
       return { success: false, error: "Failed to set up business owner. Please try again." };
     }
 

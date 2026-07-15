@@ -56,3 +56,29 @@ export type TimeOff = {
   date_end: string;
   reason: string | null;
 };
+
+export type Booking = {
+  id: string;
+  business_id: string;
+  staff_id: string;
+  service_id: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string | null;
+  start_time: string;
+  end_time: string;
+  status: "confirmed" | "cancelled" | "completed" | "no_show";
+  cancel_token: string;
+  reminder_sent_at: string | null;
+  created_at: string;
+};
+
+export type GetAvailableSlotsInput = {
+  staff_id: string;
+  service_id: string;
+  date: string;
+};
+
+export type GetAvailableSlotsResult = {
+  start_time: string;
+};

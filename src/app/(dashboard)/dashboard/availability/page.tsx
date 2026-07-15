@@ -20,7 +20,7 @@ export default async function AvailabilityPage() {
 
   const { data: staffRecord } = await supabase
     .from("staff")
-    .select("id")
+    .select("id, business_id")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -32,6 +32,14 @@ export default async function AvailabilityPage() {
       </div>
     );
   }
+
+  const { data: business } = await supabase
+    .from("businesses")
+    .select("timezone")
+    .eq("id", staffRecord.business_id)
+    .single();
+
+  const timezone = business?.timezone ?? "UTC";
 
   const { data: availabilitySlots } = await supabase
     .from("availability")
@@ -49,6 +57,7 @@ export default async function AvailabilityPage() {
   return (
     <AvailabilityForm
       staffId={staffRecord.id}
+      timezone={timezone}
       initialAvailability={(availabilitySlots ?? []) as Availability[]}
       initialTimeOff={(timeOffBlocks ?? []) as TimeOff[]}
     />

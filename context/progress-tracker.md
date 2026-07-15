@@ -6,9 +6,9 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 1 — Foundation
-**Last completed:** 2.1 Availability Schema & Settings UI
-**Next:** 2.2 Slot Calculation Logic
+**Phase:** Phase 2 — Core Booking Flow
+**Last completed:** 2.3 Timezone Handling
+**Next:** 2.4 Public Booking Page
 
 ---
 
@@ -25,8 +25,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 2 — Core Booking Flow
 
 - [x] 2.1 Availability Schema & Settings UI
-- [ ] 2.2 Slot Calculation Logic
-- [ ] 2.3 Timezone Handling
+- [x] 2.2 Slot Calculation Logic
+- [x] 2.3 Timezone Handling
 - [ ] 2.4 Public Booking Page
 - [ ] 2.5 Booking Creation With Concurrency Protection
 - [ ] 2.6 Booking Confirmation Email

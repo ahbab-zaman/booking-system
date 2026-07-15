@@ -2,10 +2,12 @@
 
 import { useState, useCallback } from "react";
 import { saveAvailabilitySlots, addTimeOff, removeTimeOff } from "@/actions/availability";
+import { formatDateOnly } from "@/lib/timezone";
 import type { Availability, TimeOff } from "@/types";
 
 type Props = {
   staffId: string;
+  timezone: string;
   initialAvailability: Availability[];
   initialTimeOff: TimeOff[];
 };
@@ -43,7 +45,7 @@ function buildInitialSlots(availability: Availability[]): Record<number, DaySlot
   return slots;
 }
 
-export function AvailabilityForm({ staffId, initialAvailability, initialTimeOff }: Props) {
+export function AvailabilityForm({ staffId, timezone, initialAvailability, initialTimeOff }: Props) {
   const [slots, setSlots] = useState<Record<number, DaySlot>>(
     () => buildInitialSlots(initialAvailability),
   );
@@ -154,11 +156,6 @@ export function AvailabilityForm({ staffId, initialAvailability, initialTimeOff 
     setDeletePending(null);
   }, []);
 
-  function formatDate(dateStr: string): string {
-    const d = new Date(dateStr + "T00:00:00");
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  }
-
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -179,7 +176,7 @@ export function AvailabilityForm({ staffId, initialAvailability, initialTimeOff 
 
       <div className="rounded-xl border border-border bg-surface p-6 shadow-sm">
         <h2 className="mb-4 text-base font-semibold text-text-primary">
-          Weekly hours
+          Weekly hours <span className="text-sm font-normal text-text-muted">({timezone})</span>
         </h2>
         <div className="flex flex-col gap-3">
           {DAYS.map((day) => (
@@ -304,7 +301,7 @@ export function AvailabilityForm({ staffId, initialAvailability, initialTimeOff 
               >
                 <div className="flex flex-col gap-0.5">
                   <span className="text-sm font-medium text-text-primary">
-                    {formatDate(to.date_start)} – {formatDate(to.date_end)}
+                    {formatDateOnly(to.date_start)} – {formatDateOnly(to.date_end)}
                   </span>
                   {to.reason && (
                     <span className="text-xs text-text-muted">{to.reason}</span>

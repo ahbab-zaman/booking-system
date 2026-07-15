@@ -82,6 +82,48 @@ export async function addTimeOff(
   }
 }
 
+export async function getAvailableSlots(staffId: string, serviceId: string, date: string) {
+  try {
+    const supabase = await createSupabaseServer();
+
+    const { data: userStaff } = await supabase
+      .from("staff")
+      .select("business_id")
+      .eq("user_id", (await supabase.auth.getUser()).data.user?.id)
+      .single();
+
+    if (!userStaff) {
+      return { success: false, error: "Not authenticated" };
+    }
+
+    const { data: targetStaff } = await supabase
+      .from("staff")
+      .select("business_id")
+      .eq("id", staffId)
+      .single();
+
+    if (!targetStaff || targetStaff.business_id !== userStaff.business_id) {
+      return { success: false, error: "Staff member not found in your business" };
+    }
+
+    const { data, error } = await supabase.rpc("get_available_slots", {
+      p_staff_id: staffId,
+      p_service_id: serviceId,
+      p_date: date,
+    });
+
+    if (error) {
+      console.error("[actions/availability] getAvailableSlots:", error);
+      return { success: false, error: "Failed to calculate available slots" };
+    }
+
+    return { success: true, data: data as { start_time: string }[] };
+  } catch (error) {
+    console.error("[actions/availability] getAvailableSlots:", error);
+    return { success: false, error: "An unexpected error occurred" };
+  }
+}
+
 export async function removeTimeOff(id: string) {
   try {
     const supabase = await createSupabaseServer();
