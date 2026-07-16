@@ -82,3 +82,9 @@ export type GetAvailableSlotsInput = {
 export type GetAvailableSlotsResult = {
   start_time: string;
 };
+
+export type SlotWithStaff = {
+  start_time: string;
+  staff_id: string;
+  staff_name: string;
+};

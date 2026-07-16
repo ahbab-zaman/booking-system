@@ -27,7 +27,18 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 2.1 Availability Schema & Settings UI
 - [x] 2.2 Slot Calculation Logic
 - [x] 2.3 Timezone Handling
-- [ ] 2.4 Public Booking Page
+- [x] 2.4 Public Booking Page
+  - Migration 00008: security definer RPCs (`get_public_business`, `get_public_services`, `get_public_staff_for_service`, `create_public_booking`)
+  - `src/app/[slug]/page.tsx` — Server Component, fetches business by slug
+  - `src/components/booking/BookingFlow.tsx` — multi-step orchestrator (service → staff → date/slot → contact → confirm)
+  - `src/components/booking/StepServiceSelect.tsx` — service cards
+  - `src/components/booking/StepStaffSelect.tsx` — staff list + "Any available"
+  - `src/components/booking/StepDateSlotPicker.tsx` — month calendar + morning/afternoon/evening slot groups
+  - `src/components/booking/StepContactForm.tsx` — name, email, phone form
+  - `src/components/booking/BookingConfirmation.tsx` — success screen with booking details
+  - Slot re-validation before insert (in `create_public_booking` RPC)
+  - Progress step indicator (1–4 circle badges)
+  - max-width 720px, centered, single-column layout
 - [ ] 2.5 Booking Creation With Concurrency Protection
 - [ ] 2.6 Booking Confirmation Email
 
@@ -78,3 +89,6 @@ Update this file after every completed feature. Any AI agent reading this should
 - `signIn` and `signUp` Server Actions use `redirect()` outside the try/catch (Next.js requires redirect to throw, so it must be after error handling returns).
 - Middleware pattern follows `@supabase/ssr` v0.12 with `getAll`/`setAll` — cookie refresh happens during the same request via the locked `supabaseResponse` pattern.
 - OAuth callback at `/auth/callback` exchanges the code for a session — no `supabaseAdmin` involved (Google OAuth uses anon key).
+- Public booking page uses inline `BookingFlow` component state (no URL params for steps) — keeps the flow simple and avoids adding query params to the public URL.
+- "Any available" staff: when selected, the picker calls `get_available_slots` for each staff member and shows slots tagged with staff names. Each slot carries the staff_id so booking submission knows which staff to assign.
+- Booking creation uses a `security definer` Postgres function (`create_public_booking`) that re-validates availability before inserting — this is a temporary measure; full concurrency protection with Edge Function + service-role client comes in ticket 2.5.

@@ -21,9 +21,21 @@ export async function createService(input: ServiceFormData) {
       return { success: false, error: "You must be signed in" };
     }
 
+    const { data: staffRows, error: staffError } = await supabase
+      .from("staff")
+      .select("business_id")
+      .eq("user_id", user.id);
+
+    if (staffError || !staffRows?.length) {
+      return { success: false, error: "No business found for this user" };
+    }
+
+    const businessId = staffRows[0].business_id;
+
     const { data, error } = await supabase
       .from("services")
       .insert({
+        business_id: businessId,
         name: input.name,
         duration_minutes: input.duration_minutes,
         price: input.price,

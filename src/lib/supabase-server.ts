@@ -11,9 +11,14 @@ export const createSupabaseServer = async () => {
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options),
+            );
+          } catch {
+            // Ignored — middleware handles session refresh,
+            // so setAll from Server Components is safe to skip.
+          }
         },
       },
     },

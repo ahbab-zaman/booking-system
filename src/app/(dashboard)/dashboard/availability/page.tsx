@@ -18,13 +18,12 @@ export default async function AvailabilityPage() {
     );
   }
 
-  const { data: staffRecord } = await supabase
+  const { data: staffRows } = await supabase
     .from("staff")
     .select("id, business_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
+    .eq("user_id", user.id);
 
-  if (!staffRecord) {
+  if (!staffRows?.length) {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="text-xl font-semibold text-text-primary">Availability</h1>
@@ -32,6 +31,8 @@ export default async function AvailabilityPage() {
       </div>
     );
   }
+
+  const staffRecord = staffRows[0];
 
   const { data: business } = await supabase
     .from("businesses")

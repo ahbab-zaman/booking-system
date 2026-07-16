@@ -60,6 +60,8 @@ export async function createBusiness(formData: FormData) {
       return { success: false, error: "This URL slug is already taken. Please choose another." };
     }
 
+    console.log("[debug] createBusiness user.id:", user.id);
+
     const { data: business, error: businessError } = await supabase
       .from("businesses")
       .insert({
@@ -70,6 +72,8 @@ export async function createBusiness(formData: FormData) {
       })
       .select()
       .single();
+
+    console.log("[debug] createBusiness insert result:", { business, businessError });
 
     if (businessError) {
       console.error("[actions/business] createBusiness insert:", businessError);

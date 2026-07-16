@@ -86,15 +86,16 @@ export async function getAvailableSlots(staffId: string, serviceId: string, date
   try {
     const supabase = await createSupabaseServer();
 
-    const { data: userStaff } = await supabase
+    const { data: userStaffRows } = await supabase
       .from("staff")
       .select("business_id")
-      .eq("user_id", (await supabase.auth.getUser()).data.user?.id)
-      .single();
+      .eq("user_id", (await supabase.auth.getUser()).data.user?.id);
 
-    if (!userStaff) {
+    if (!userStaffRows?.length) {
       return { success: false, error: "Not authenticated" };
     }
+
+    const userStaff = userStaffRows[0];
 
     const { data: targetStaff } = await supabase
       .from("staff")
