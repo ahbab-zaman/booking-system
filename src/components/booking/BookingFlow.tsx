@@ -103,18 +103,26 @@ export function BookingFlow({ business }: Props) {
       return;
     }
 
-    const { data, error: rpcError } = await supabase.rpc("create_public_booking", {
-      p_business_id: business.id,
-      p_staff_id: selectedSlot.staff_id,
-      p_service_id: selectedService.id,
-      p_customer_name: contactName.trim(),
-      p_customer_email: contactEmail.trim(),
-      p_customer_phone: contactPhone.trim() || null,
-      p_start_time: selectedSlot.start_time,
-    });
+    const { data, error } = await supabase.functions.invoke(
+      "create-booking",
+      {
+        body: {
+          business_id: business.id,
+          staff_id: selectedSlot.staff_id,
+          service_id: selectedService.id,
+          customer_name: contactName.trim(),
+          customer_email: contactEmail.trim(),
+          customer_phone: contactPhone.trim() || null,
+          start_time: selectedSlot.start_time,
+        },
+      },
+    );
 
-    if (rpcError) {
-      if (rpcError.message.includes("This time slot is no longer available")) {
+    if (error) {
+      if (
+        error.message?.includes("no longer available") ||
+        error.message?.includes("just taken")
+      ) {
         setError("Sorry, this time slot was just taken. Please choose another.");
       } else {
         setError("Something went wrong. Please try again.");
@@ -123,7 +131,7 @@ export function BookingFlow({ business }: Props) {
       return;
     }
 
-    if (!data) {
+    if (!data?.booking_id) {
       setError("Something went wrong. Please try again.");
       setBookingPending(false);
       return;

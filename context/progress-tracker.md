@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 2 — Core Booking Flow
-**Last completed:** 2.3 Timezone Handling
-**Next:** 2.4 Public Booking Page
+**Last completed:** 2.5 Booking Creation With Concurrency Protection
+**Next:** 2.6 Booking Confirmation Email
 
 ---
 
@@ -39,7 +39,17 @@ Update this file after every completed feature. Any AI agent reading this should
   - Slot re-validation before insert (in `create_public_booking` RPC)
   - Progress step indicator (1–4 circle badges)
   - max-width 720px, centered, single-column layout
-- [ ] 2.5 Booking Creation With Concurrency Protection
+- [x] 2.5 Booking Creation With Concurrency Protection
+  - `supabase/functions/_shared/supabase-admin.ts` — service-role client for Deno
+  - `supabase/functions/_shared/cors.ts` — CORS headers
+  - `supabase/functions/create-booking/index.ts` — Edge Function replaces security definer RPC
+    - Zod request validation
+    - Service lookup + slot re-validation via `get_available_slots` RPC
+    - Cancel token generation via Web Crypto API
+    - Unique constraint violation (23505) catch with friendly error
+    - Return `{ success, booking_id, cancel_token }`
+  - `BookingFlow.tsx` — switched from `supabase.rpc("create_public_booking")` to `supabase.functions.invoke("create-booking")`
+  - `tsconfig.json` — excluded `supabase/` directory to avoid Deno import errors during Next.js build
 - [ ] 2.6 Booking Confirmation Email
 
 ### Phase 3 — Dashboard
@@ -91,4 +101,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - OAuth callback at `/auth/callback` exchanges the code for a session — no `supabaseAdmin` involved (Google OAuth uses anon key).
 - Public booking page uses inline `BookingFlow` component state (no URL params for steps) — keeps the flow simple and avoids adding query params to the public URL.
 - "Any available" staff: when selected, the picker calls `get_available_slots` for each staff member and shows slots tagged with staff names. Each slot carries the staff_id so booking submission knows which staff to assign.
-- Booking creation uses a `security definer` Postgres function (`create_public_booking`) that re-validates availability before inserting — this is a temporary measure; full concurrency protection with Edge Function + service-role client comes in ticket 2.5.
+- Booking creation now uses the `create-booking` Edge Function with service-role client. The security definer Postgres function (`create_public_booking`) from migration 00008 still exists but is no longer called from the frontend — it's retained as a fallback.
