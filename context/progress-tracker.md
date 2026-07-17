@@ -7,8 +7,8 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 2 — Core Booking Flow
-**Last completed:** 2.5 Booking Creation With Concurrency Protection
-**Next:** 2.6 Booking Confirmation Email
+**Last completed:** 2.6 Booking Confirmation Email
+**Next:** 3.1 Dashboard Home
 
 ---
 
@@ -50,7 +50,12 @@ Update this file after every completed feature. Any AI agent reading this should
     - Return `{ success, booking_id, cancel_token }`
   - `BookingFlow.tsx` — switched from `supabase.rpc("create_public_booking")` to `supabase.functions.invoke("create-booking")`
   - `tsconfig.json` — excluded `supabase/` directory to avoid Deno import errors during Next.js build
-- [ ] 2.6 Booking Confirmation Email
+- [x] 2.6 Booking Confirmation Email
+  - `supabase/migrations/00013_create_notification_log.sql` — new table for email delivery logging
+  - `supabase/functions/_shared/email.ts` — Resend API client via fetch, notification log helper
+  - `supabase/functions/_shared/templates.ts` — HTML email templates for customer confirmation and staff notification (inline styles, timezone-formatted dates, cancel link)
+  - `create-booking` Edge Function now sends confirmation email to customer (with cancel link) and notification to assigned staff member after successful insert; failures logged to `notification_log` without blocking the API response
+  - `BookingFlow.tsx` passes `app_url: window.location.origin` for cancel link construction
 
 ### Phase 3 — Dashboard
 

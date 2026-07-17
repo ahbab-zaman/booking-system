@@ -1,6 +1,11 @@
 import { z } from "npm:zod@3";
 import { supabaseAdmin } from "../_shared/supabase-admin.ts";
 import { corsHeaders } from "../_shared/cors.ts";
+import { sendEmail, logNotification } from "../_shared/email.ts";
+import {
+  customerConfirmationEmail,
+  staffNotificationEmail,
+} from "../_shared/templates.ts";
 
 const createBookingSchema = z.object({
   business_id: z.string().uuid(),
@@ -10,6 +15,7 @@ const createBookingSchema = z.object({
   customer_email: z.string().email("Valid email is required"),
   customer_phone: z.string().optional(),
   start_time: z.string().datetime(),
+  app_url: z.string().url().optional(),
 });
 
 function generateCancelToken(): string {
@@ -57,11 +63,12 @@ Deno.serve(async (req) => {
       customer_email,
       customer_phone,
       start_time,
+      app_url,
     } = parsed.data;
 
     const { data: service, error: serviceError } = await supabaseAdmin
       .from("services")
-      .select("duration_minutes, business_id")
+      .select("duration_minutes, business_id, name")
       .eq("id", service_id)
       .eq("business_id", business_id)
       .single();
@@ -105,8 +112,10 @@ Deno.serve(async (req) => {
     }
 
     const startTimeMs = startDate.getTime();
-    const slotStillAvailable = (availableSlots as { start_time: string }[] ?? [])
-      .some((s) => new Date(s.start_time).getTime() === startTimeMs);
+    const slotStillAvailable = (availableSlots as { start_time: string }[] ??
+      []).some(
+      (s) => new Date(s.start_time).getTime() === startTimeMs,
+    );
 
     if (!slotStillAvailable) {
       return new Response(
@@ -145,8 +154,7 @@ Deno.serve(async (req) => {
         return new Response(
           JSON.stringify({
             success: false,
-            error:
-              "This time slot was just taken. Please choose another.",
+            error: "This time slot was just taken. Please choose another.",
           }),
           {
             status: 409,
@@ -166,6 +174,78 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         },
       );
+    }
+
+    const origin = app_url ||
+      Deno.env.get("APP_URL") ||
+      "http://localhost:3000";
+
+    const [businessResult, staffResult] = await Promise.all([
+      supabaseAdmin
+        .from("businesses")
+        .select("name, timezone")
+        .eq("id", business_id)
+        .single(),
+      supabaseAdmin
+        .from("staff")
+        .select("name, email")
+        .eq("id", staff_id)
+        .single(),
+    ]);
+
+    const business = businessResult.data;
+    const staff = staffResult.data;
+
+    if (business && staff) {
+      const cancelUrl = `${origin}/booking/${cancelToken}/cancel`;
+      const dashboardUrl = `${origin}/dashboard`;
+
+      const customerEmail = customerConfirmationEmail({
+        customerName: customer_name,
+        businessName: business.name,
+        serviceName: service.name,
+        staffName: staff.name,
+        startTime: start_time,
+        timezone: business.timezone,
+        cancelUrl,
+      });
+
+      const customerResult = await sendEmail({
+        to: customer_email,
+        subject: customerEmail.subject,
+        html: customerEmail.html,
+      });
+
+      await logNotification({
+        booking_id: booking.id,
+        type: "booking_confirmed",
+        status: customerResult.success ? "sent" : "failed",
+        error_message: customerResult.error,
+      });
+
+      const staffResultEmail = staffNotificationEmail({
+        staffName: staff.name,
+        customerName: customer_name,
+        customerEmail: customer_email,
+        customerPhone: customer_phone || null,
+        serviceName: service.name,
+        startTime: start_time,
+        timezone: business.timezone,
+        dashboardUrl,
+      });
+
+      const staffSendResult = await sendEmail({
+        to: staff.email,
+        subject: staffResultEmail.subject,
+        html: staffResultEmail.html,
+      });
+
+      await logNotification({
+        booking_id: booking.id,
+        type: "booking_confirmed",
+        status: staffSendResult.success ? "sent" : "failed",
+        error_message: staffSendResult.error,
+      });
     }
 
     return new Response(

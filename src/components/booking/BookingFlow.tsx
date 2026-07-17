@@ -114,6 +114,7 @@ export function BookingFlow({ business }: Props) {
           customer_email: contactEmail.trim(),
           customer_phone: contactPhone.trim() || null,
           start_time: selectedSlot.start_time,
+          app_url: window.location.origin,
         },
       },
     );
